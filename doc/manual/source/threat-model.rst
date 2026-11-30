@@ -30,17 +30,14 @@ General assumptions:
 -  RTRTR runs unpriviliged and sandboxed using the provided `systemd .service file <https://github.com/NLnetLabs/rtrtr/blob/main/pkg/common/rtrtr.rtrtr.service>`_
    (or an equivalent you provide).
 -  RTRTR is only used with trusted data sources.
--  RTRTR is operated in a network location that does not provide access to
-   internal HTTP or rsync resources.
 -  An adversary does not have administrative control over the host system
    RTRTR runs on.
--  An adversary does not have write-access to RTRTR's cache directories.
 -  Advances in cryptoanalytic attacks against the cryptographic primitives
-   used by the RPKI have not occurred.
+   used by the RPKI (i.e. RTR-TLS or RTR over SSH) have not occurred.
 
 RTRTR guarantees the following:
 
--  When the payload source is set up in a reasonable manner, data and updates from payload sources will be processed by RTRTR in a reasonable time.
+-  When the payload source is set up in a reasonable manner, data and updates from payload sources will be processed by RTRTR and transported to the targets in a reasonable time.
 
 *******************************
  What an adversary can achieve
