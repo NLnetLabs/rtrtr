@@ -1,6 +1,6 @@
 [Unit]
 Description=RTRTR
-Documentation=https://nlnetlabs.nl/projects/rpki/rtrtr/
+Documentation=https://nlnetlabs.nl/projects/routinator/rtrtr/
 After=network.target
 
 [Service]
