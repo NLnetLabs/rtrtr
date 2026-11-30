@@ -2,9 +2,15 @@
  Threat Model
 ##############
 
-RTRTR is an RPKI data proxy, designed to collect Validated ROA Payloads, Validated ASPA Payloads, and Validated BGPsec payloads from one or more sources in multiple formats and dispatch it onwards. It provides the means to implement multiple distribution architectures for RPKI such as centralised RPKI validators that dispatch data to local caching RTR servers.
+RTRTR is an RPKI data proxy, designed to collect Validated ROA Payloads,
+Validated ASPA Payloads, and Validated BGPsec payloads from one or more
+sources in multiple formats and dispatch it onwards. It provides the
+means to implement multiple distribution architectures for RPKI such as
+centralised RPKI validators that dispatch data to local caching RTR servers.
 
-RTRTR receives data from trusted data sources (e.g. a Routinator instance) and passes it on to other trusted devices (e.g. a router). The data RTRTR retrieves are trusted.
+RTRTR receives data from trusted data sources (e.g. a Routinator instance)
+and passes it on to other trusted devices (e.g. a router). The data RTRTR
+retrieves are trusted.
 
 We have created a threat model for RTRTR [#f1]_, where we outline the
 assumptions of the system that RTRTR runs on, and the guarantees
@@ -27,7 +33,8 @@ RTRTR should:
 General assumptions:
 
 -  The user uses an authentic copy of RTRTR.
--  RTRTR runs unpriviliged and sandboxed using the provided `systemd .service file <https://github.com/NLnetLabs/rtrtr/blob/main/pkg/common/rtrtr.rtrtr.service>`_
+-  RTRTR runs unpriviliged and sandboxed using the provided `systemd
+.service file <https://github.com/NLnetLabs/rtrtr/blob/main/pkg/common/rtrtr.rtrtr.service>`_
    (or an equivalent you provide).
 -  RTRTR is only used with trusted data sources.
 -  An adversary does not have administrative control over the host system
@@ -37,7 +44,9 @@ General assumptions:
 
 RTRTR guarantees the following:
 
--  When the payload source is set up in a reasonable manner, data and updates from payload sources will be processed by RTRTR and transported to the targets in a reasonable time.
+-  When the payload source is set up in a reasonable manner, data and
+updates from payload sources will be processed by RTRTR and transported
+to the targets in a reasonable time.
 
 *******************************
  What an adversary can achieve
@@ -48,17 +57,25 @@ examples of things an adversary with various capabilities can achieve.
 
 An adversary with control over one or more of the payload data sources could:
 
--  Provide malformed data to RTRTR to stop it from operating correctly, provide malformed data to the router, or otherwise disrupt routing operations.
+-  Provide malformed data to RTRTR to stop it from operating correctly,
+provide malformed data to the router, or otherwise disrupt routing operations.
 
-An adversary with network access on-path between one of the payload data sources and RTRTR could:
+An adversary with network access on-path between one of the payload data
+sources and RTRTR could:
 
--  In the case of RTR without TLS or JSON over HTTP: craft arbitrary RTR responses, provide malformed data to RTRTR, and disrupt routing operations,
--  In the case of RTR-TLS or JSON over HTTPS: disrupt the flow of data to RTRTR, leading to RTRTR using potentially stale data and serving that to the targets.
+-  In the case of RTR without TLS or JSON over HTTP: craft arbitrary RTR
+responses, provide malformed data to RTRTR, and disrupt routing operations,
+-  In the case of RTR-TLS or JSON over HTTPS: disrupt the flow of data to
+RTRTR, leading to RTRTR using potentially stale data and serving that to
+the targets.
 
-An adversary with network access on-path between RTRTR and one of the targets could:
+An adversary with network access on-path between RTRTR and one of the
+targets could:
 
--  In the case of RTR without TLS: craft arbitrary RTR responses, provide malformed data to routers, and disrupt routing operations, 
--  In the case of RTR-TLS: disrupt the data flow to the target, leading to the usage of potentially stale data by the target.
+-  In the case of RTR without TLS: craft arbitrary RTR responses, provide
+malformed data to routers, and disrupt routing operations,
+-  In the case of RTR-TLS: disrupt the data flow to the target, leading
+to the usage of potentially stale data by the target.
 
 ***********************************
  Example violations of assumptions
