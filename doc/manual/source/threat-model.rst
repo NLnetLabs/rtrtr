@@ -52,11 +52,13 @@ An adversary with control over one or more of the payload data sources could:
 
 An adversary with network access on-path between one of the payload data sources and RTRTR could:
 
--  Craft arbitrary RTR responses, provide malformed data to RTRTR, and disrupt routing operations,
+-  In the case of RTR without TLS or JSON over HTTP: craft arbitrary RTR responses, provide malformed data to RTRTR, and disrupt routing operations,
+-  In the case of RTR-TLS or JSON over HTTPS: disrupt the flow of data to RTRTR, leading to RTRTR using potentially stale data and serving that to the targets.
 
 An adversary with network access on-path between RTRTR and one of the targets could:
 
--  Craft arbitrary RTR responses, provide malformed data to routers, and disrupt routing operations,
+-  In the case of RTR without TLS: craft arbitrary RTR responses, provide malformed data to routers, and disrupt routing operations, 
+-  In the case of RTR-TLS: disrupt the data flow to the target, leading to the usage of potentially stale data by the target.
 
 ***********************************
  Example violations of assumptions
