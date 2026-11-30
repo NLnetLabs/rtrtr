@@ -33,8 +33,7 @@ RTRTR should:
 General assumptions:
 
 -  The user uses an authentic copy of RTRTR.
--  RTRTR runs unpriviliged and sandboxed using the provided `systemd
-.service file <https://github.com/NLnetLabs/rtrtr/blob/main/pkg/common/rtrtr.rtrtr.service>`_
+-  RTRTR runs unpriviliged and sandboxed using the provided `systemd.service file <https://github.com/NLnetLabs/rtrtr/blob/main/pkg/common/rtrtr.rtrtr.service>`_
    (or an equivalent you provide).
 -  RTRTR is only used with trusted data sources.
 -  An adversary does not have administrative control over the host system
@@ -45,8 +44,8 @@ General assumptions:
 RTRTR guarantees the following:
 
 -  When the payload source is set up in a reasonable manner, data and
-updates from payload sources will be processed by RTRTR and transported
-to the targets in a reasonable time.
+   updates from payload sources will be processed by RTRTR and transported
+   to the targets in a reasonable time.
 
 *******************************
  What an adversary can achieve
@@ -64,18 +63,18 @@ An adversary with network access on-path between one of the payload data
 sources and RTRTR could:
 
 -  In the case of RTR without TLS or JSON over HTTP: craft arbitrary RTR
-responses, provide malformed data to RTRTR, and disrupt routing operations,
+   responses, provide malformed data to RTRTR, and disrupt routing operations,
 -  In the case of RTR-TLS or JSON over HTTPS: disrupt the flow of data to
-RTRTR, leading to RTRTR using potentially stale data and serving that to
-the targets.
+   RTRTR, leading to RTRTR using potentially stale data and serving that to
+   the targets.
 
 An adversary with network access on-path between RTRTR and one of the
 targets could:
 
 -  In the case of RTR without TLS: craft arbitrary RTR responses, provide
-malformed data to routers, and disrupt routing operations,
+   malformed data to routers, and disrupt routing operations,
 -  In the case of RTR-TLS: disrupt the data flow to the target, leading
-to the usage of potentially stale data by the target.
+   to the usage of potentially stale data by the target.
 
 ***********************************
  Example violations of assumptions
