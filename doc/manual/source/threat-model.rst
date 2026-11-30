@@ -57,7 +57,7 @@ examples of things an adversary with various capabilities can achieve.
 An adversary with control over one or more of the payload data sources could:
 
 -  Provide malformed data to RTRTR to stop it from operating correctly,
-provide malformed data to the router, or otherwise disrupt routing operations.
+   provide malformed data to the router, or otherwise disrupt routing operations.
 
 An adversary with network access on-path between one of the payload data
 sources and RTRTR could:
