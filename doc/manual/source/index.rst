@@ -41,6 +41,7 @@ Open source with community and professional support
    configuration
    example-scenario
    manual-page
+   threat-model
 
 .. history
 .. authors
