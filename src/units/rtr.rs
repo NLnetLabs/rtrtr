@@ -119,7 +119,7 @@ impl Tls {
         self, component: Component, gate: Gate
     ) -> Result<(), Terminated> {
         let domain = self.get_domain_name(component.name())?;
-        let connector = self.build_connector(component.name())?;
+        let connector = self.build_connector(&component)?;
         let retry = self.retry;
         let metrics = Arc::new(RtrMetrics::new(&gate));
         let state = Arc::new(TlsState {
@@ -159,7 +159,7 @@ impl Tls {
 
     /// Prepares the TLS configuration for connecting to the server.
     fn build_connector(
-        &self, unit_name: &str
+        &self, component: &Component,
     ) -> Result<TlsConnector, Terminated> {
         let mut root_certs = RootCertStore {
             roots: Vec::from(webpki_roots::TLS_SERVER_ROOTS)
@@ -169,7 +169,7 @@ impl Tls {
                 File::open(path).map_err(|err| {
                     error!(
                         "Unit {}: failed to open cacert file '{}': {}",
-                        unit_name, path.display(), err
+                        component.name(), path.display(), err
                     );
                     Terminated
                 })?
@@ -181,7 +181,7 @@ impl Tls {
                         error!(
                             "Unit {}: failed to read certificate file '{}': \
                              {}",
-                            unit_name, path.display(), err
+                            component.name(), path.display(), err
                         );
                         return Err(Terminated)
                     }
@@ -190,7 +190,7 @@ impl Tls {
                     error!(
                         "Unit {}: failed to add TLS certificate \
                          from file '{}': {}",
-                        unit_name, path.display(), err
+                        component.name(), path.display(), err
                     );
                     return Err(Terminated)
                 }
@@ -198,7 +198,15 @@ impl Tls {
         }
 
         Ok(TlsConnector::from(Arc::new(
-            ClientConfig::builder()
+            ClientConfig
+                ::builder_with_provider(component.crypto_provider())
+                .with_safe_default_protocol_versions().map_err(|err| {
+                    error!(
+                        "Unit {}: failed to initialize TLS: {}",
+                        component.name(), err
+                    );
+                    Terminated
+                })?
                 .with_root_certificates(root_certs)
                 .with_no_client_auth()
         )))

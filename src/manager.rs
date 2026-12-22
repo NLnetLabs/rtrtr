@@ -11,6 +11,7 @@ use daemonbase::error::Failed;
 use log::error;
 use serde::Deserialize;
 use tokio::runtime;
+use tokio_rustls::rustls::crypto::CryptoProvider;
 use crate::{http, metrics};
 use crate::comms::{Gate, GateAgent, Link};
 use crate::config::{Config, ConfigFile, Marked};
@@ -52,6 +53,9 @@ pub struct Component {
     /// The component’s name.
     name: Arc<str>,
 
+    /// The rustls crypto provider.
+    crypto_provider: Arc<CryptoProvider>,
+
     /// The HTTP client config.
     http_config: Arc<HttpClientConfig>,
 
@@ -66,18 +70,25 @@ impl Component {
     /// Creates a new component from its, well, components.
     fn new(
         name: String,
+        crypto_provider: Arc<CryptoProvider>,
         http_config: Arc<HttpClientConfig>,
         metrics: metrics::Collection,
         http_resources: http::Resources,
     ) -> Self {
         Component {
-            name: name.into(), http_config, metrics, http_resources,
+            name: name.into(), crypto_provider, http_config, metrics,
+            http_resources,
         }
     }
 
     /// Returns the name of the component.
     pub fn name(&self) -> &Arc<str> {
         &self.name
+    }
+
+    /// Returns the crypto provider.
+    pub fn crypto_provider(&self) -> Arc<CryptoProvider> {
+        self.crypto_provider.clone()
     }
 
     /// Register a metrics source.
@@ -165,7 +176,6 @@ impl Component {
 //------------ Manager -------------------------------------------------------
 
 /// A manager for components and auxiliary services.
-#[derive(Default)]
 pub struct Manager {
     /// The currently active units represented by agents to their gates.
     units: HashMap<String, GateAgent>,
@@ -176,11 +186,29 @@ pub struct Manager {
     /// The HTTP client config.
     http_config: Arc<HttpClientConfig>,
 
+    /// The rustls crypto provider.
+    crypto_provider: Arc<CryptoProvider>,
+
     /// The metrics collection maintained by this managers.
     metrics: metrics::Collection,
 
     /// The HTTP resources collection maintained by this manager.
     http_resources: http::Resources,
+}
+
+impl Default for Manager {
+    fn default() -> Self {
+        Self {
+            units: Default::default(),
+            pending: Default::default(),
+            http_config: Default::default(),
+            crypto_provider: Arc::new(
+                tokio_rustls::rustls::crypto::aws_lc_rs::default_provider(),
+            ),
+            metrics: Default::default(),
+            http_resources: Default::default(),
+        }
+    }
 }
 
 
@@ -333,7 +361,10 @@ impl Manager {
                 }
             };
             let controller = Component::new(
-                name, self.http_config.clone(), self.metrics.clone(),
+                name,
+                self.crypto_provider.clone(),
+                self.http_config.clone(),
+                self.metrics.clone(),
                 self.http_resources.clone()
             );
             runtime.spawn(unit.run(controller, gate));
@@ -341,7 +372,10 @@ impl Manager {
 
         for (name, target) in targets.targets.drain() {
             let controller = Component::new(
-                name, self.http_config.clone(), self.metrics.clone(),
+                name,
+                self.crypto_provider.clone(),
+                self.http_config.clone(),
+                self.metrics.clone(),
                 self.http_resources.clone()
             );
             runtime.spawn(target.run(controller));
