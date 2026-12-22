@@ -4,6 +4,7 @@ use std::io;
 use std::fs::File;
 use std::path::Path;
 use std::pin::Pin;
+use std::sync::Arc;
 use std::task::{Context, Poll};
 use daemonbase::error::ExitError;
 use log::error;
@@ -13,6 +14,7 @@ use pin_project_lite::pin_project;
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 use tokio::net::TcpStream;
 use tokio_rustls::{Accept, TlsAcceptor};
+use tokio_rustls::rustls::crypto::CryptoProvider;
 use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use tokio_rustls::server::TlsStream;
 
@@ -26,10 +28,20 @@ pub use tokio_rustls::rustls::ServerConfig;
 /// The service this config is for should be given through `service`. This is
 /// used for logging.
 pub fn create_server_config(
-    service: &str, key_path: &Path, cert_path: &Path
+    service: &str,
+    crypto_provider: Arc<CryptoProvider>,
+    key_path: &Path,
+    cert_path: &Path
 ) -> Result<ServerConfig, ExitError> {
 
-    ServerConfig::builder()
+    ServerConfig::builder_with_provider(crypto_provider)
+        .with_safe_default_protocol_versions().map_err(|err| {
+            error!(
+                "Failed to create '{}' TLS server config: {}",
+                service, err
+            );
+            ExitError::default()
+        })?
         .with_no_client_auth()
         .with_single_cert(read_certs(cert_path)?, read_key(key_path)?)
         .map_err(|err| {
