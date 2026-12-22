@@ -307,13 +307,13 @@ impl SourceReader {
     ) -> Result<Option<Self>, Failed> {
         match source {
             Source::Http {
-                url, ref client, ref mut etag, ref mut last_modified
+                url, client, etag, last_modified
             } => {
                 Self::open_http(
                     url, client, last_modified, etag, component
                 ).await
             }
-            Source::File { path, ref mut last_modified } => {
+            Source::File { path, last_modified } => {
                 Self::open_file(path, last_modified, component).await
             }
         }
