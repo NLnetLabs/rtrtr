@@ -717,18 +717,19 @@ impl metrics::Source for RtrMetrics {
         }
 
         let updated = self.updated.load(atomic::Ordering::Relaxed);
-        if updated != i64::MIN {
-            if let Some(updated) = Utc.timestamp_opt(updated, 0).single() {
-                let ago = Utc::now().signed_duration_since(updated);
-                target.append_simple(
-                    &Self::UPDATED_AGO_METRIC, Some(unit_name),
-                    ago.num_seconds()
-                );
-                target.append_simple(
-                    &Self::UPDATED_METRIC, Some(unit_name),
-                    updated.format_with_items(Self::ISO_DATE.iter())
-                );
-            }
+        if 
+            updated != i64::MIN
+            && let Some(updated) = Utc.timestamp_opt(updated, 0).single()
+        {
+            let ago = Utc::now().signed_duration_since(updated);
+            target.append_simple(
+                &Self::UPDATED_AGO_METRIC, Some(unit_name),
+                ago.num_seconds()
+            );
+            target.append_simple(
+                &Self::UPDATED_METRIC, Some(unit_name),
+                updated.format_with_items(Self::ISO_DATE.iter())
+            );
         }
 
         target.append_simple(

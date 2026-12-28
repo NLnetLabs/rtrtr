@@ -583,17 +583,13 @@ impl Set {
         // At least one of the two iterators is now exhausted. So we can now
         // just push whatever is left on either to the target. Don’t forget
         // the heads, though, only one of which at most should not be empty.
-        if let Some(block) = left_head {
-            if !block.is_empty() {
-                target_len += block.len();
-                target.push(block);
-            }
+        if let Some(block) = left_head && !block.is_empty() {
+            target_len += block.len();
+            target.push(block);
         }
-        if let Some(block) = right_head {
-            if !block.is_empty() {
-                target_len += block.len();
-                target.push(block);
-            }
+        if let Some(block) = right_head && !block.is_empty() {
+            target_len += block.len();
+            target.push(block);
         }
         for block in left_tail.chain(right_tail) {
             target_len += block.len();

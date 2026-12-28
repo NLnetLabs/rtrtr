@@ -233,10 +233,11 @@ impl Merge {
 
             let mut output = payload::Set::default();
             for source in self.sources.iter() {
-                if matches!(source.health(), UnitHealth::Healthy) {
-                    if let Some(update) = source.payload() {
-                        output = output.merge(update.set())
-                    }
+                if 
+                    matches!(source.health(), UnitHealth::Healthy)
+                    && let Some(update) = source.payload()
+                {
+                    output = output.merge(update.set())
                 }
             }
             gate.update(
