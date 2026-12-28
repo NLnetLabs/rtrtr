@@ -176,10 +176,11 @@ impl SourceData {
                 Ok(value) => value,
                 Err(_) => return false,
             };
-            if let Some(date) = parse_http_date(value) {
-                if date >= self.created {
-                    return true
-                }
+            if
+                let Some(date) = parse_http_date(value)
+                && date >= self.created
+            {
+                return true
             }
         }
 

@@ -372,12 +372,12 @@ impl SourceReader {
         component: &Component,
     ) -> Result<Option<Self>, Failed> {
         let modified = metadata(path).and_then(|meta| meta.modified()).ok();
-        if let (Some(modified), Some(last_modified)) =
-            (modified, last_modified.as_ref())
+        if 
+            let (Some(modified), Some(last_modified)) =
+                (modified, last_modified.as_ref())
+            && *last_modified >= modified
         {
-            if *last_modified >= modified {
-                return Ok(None)
-            }
+            return Ok(None)
         }
 
         let res = Self::new(

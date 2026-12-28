@@ -199,10 +199,11 @@ impl ExceptionSetData {
         content: &ArcSwap<Content>
     ) -> Result<bool, io::Error> {
         let new_modified = fs::metadata(path)?.modified()?;
-        if let Some(old_modified) = old_modified.as_ref() {
-            if new_modified <= *old_modified {
-                return Ok(false)
-            }
+        if 
+            let Some(old_modified) = old_modified.as_ref() 
+            && new_modified <= *old_modified
+        {
+            return Ok(false)
         }
 
         let slurm = fs::File::open(path).and_then(|file| {

@@ -248,10 +248,11 @@ impl Resources {
     ) -> Option<Response> {
         let sources = self.sources.load();
         for item in sources.iter() {
-            if let Some(process) = item.process.upgrade() {
-                if let Some(response) = process.process_request(request) {
-                    return Some(response)
-                }
+            if
+                let Some(process) = item.process.upgrade()
+               && let Some(response) = process.process_request(request)
+            {
+                return Some(response)
             }
         }
         None
